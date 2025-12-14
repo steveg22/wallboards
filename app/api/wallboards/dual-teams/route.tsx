@@ -11,10 +11,10 @@ interface Root {
 }
 
 interface QueryResults {
-  AAgentStateData?: AgentStateData;
-  AQueueStateData?: QueueStateData;
-  BAgentStateData?: AgentStateData;
-  BQueueStateData?: QueueStateData;
+  AAgentStateData: AgentStateData;
+  AQueueStateData: QueueStateData;
+  BAgentStateData: AgentStateData;
+  BQueueStateData: QueueStateData;
 }
 
 interface AgentStateData {
@@ -67,21 +67,21 @@ export async function GET(request: NextRequest) {
         ${generateQueueQuery("B", wallboardData[1].skills)},
   }`;
 
-    const { data, timestamp } = await fetchWallboardData<Root>(query, "B-overview", { to: Date.now() });
+    const { data, timestamp } = await fetchWallboardData<Root>(query, url.pathname + url.search, { to: Date.now() });
 
     const aAgent = parseAggregations(data.AAgentStateData!.agentSessions[0].aggregation, teams[0]);
     const aQueue = parseAggregations(data.AQueueStateData!.taskLegs[0].aggregation, teams[0]);
     const bAgent = parseAggregations(data.BAgentStateData!.agentSessions[0].aggregation, teams[1]);
     const bQueue = parseAggregations(data.BQueueStateData!.taskLegs[0].aggregation, teams[1]);
 
-    const wallboardItems: AggregationWithExtras[] = [
-      { name: `group${wallboardData[0].name}`, label: wallboardData[0].name }, aAgent, aQueue,
-      { name: `group${wallboardData[1].name}`, label: wallboardData[1].name }, bAgent, bQueue]
-      .flat();
+
+    const teamA: AggregationWithExtras[] = [{ name: `group${wallboardData[0].name}`, label: wallboardData[0].name }, aAgent, aQueue].flat();
+
+    const teamB: AggregationWithExtras[] = [{ name: `group${wallboardData[1].name}`, label: wallboardData[1].name }, bAgent, bQueue].flat();
 
     return NextResponse.json({
       timestamp,
-      items: wallboardItems
+      teamA, teamB
     });
   } catch (err) {
     console.error("Error fetching overview:", err);
@@ -147,5 +147,3 @@ function generateQueueQuery(prefix: string, skillList: string[]): string {
   }
   `;
 }
-
-

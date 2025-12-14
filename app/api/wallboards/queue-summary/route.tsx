@@ -79,13 +79,13 @@ export async function GET(request: NextRequest) {
       { to: Date.now() }
     );
 
-    const taskLegs = data.taskLegDetails.taskLegs;
     const tasks = data.taskDetails.tasks;
     const agentSessions = data.agentSession.agentSessions;
+    const taskLegs = data.taskLegDetails.taskLegs;
 
-    const taskLegStats = parseAggregations(taskLegs[0].aggregation, teamParam);
     const taskStats = parseAggregations(tasks[0].aggregation, teamParam);
     const agentStats = parseAggregations(agentSessions[0].aggregation, teamParam);
+    const taskLegStats = parseAggregations(taskLegs[0].aggregation, teamParam);
 
     return NextResponse.json({ items: [...taskStats, ...agentStats, ...taskLegStats], timestamp });
 

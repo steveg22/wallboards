@@ -68,9 +68,9 @@ export async function GET(request: NextRequest) {
       return timeA - timeB;
     });
 
-    const firstTen = sorted.slice(0, 10);
+    const firstTenElements = sorted.slice(0, 10);
 
-    return NextResponse.json({ agentSessions: firstTen, timestamp });
+    return NextResponse.json({ agentSessions: firstTenElements, timestamp });
 
   } catch (err) {
     console.error("Error fetching overview:", err);

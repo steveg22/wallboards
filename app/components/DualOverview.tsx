@@ -6,7 +6,8 @@ import GridLayout, { WallboardData } from "./GridLayout";
 
 interface Payload {
   timestamp: number;
-  items: AggregationWithExtras[];
+  teamA: AggregationWithExtras[];
+  teamB: AggregationWithExtras[];
 }
 
 const borderColors = ["border-yellow-900", "border-sky-900"];
@@ -22,22 +23,20 @@ export default function DualOverview({ apiUrl, title }: Props) {
   const fetchData = async () => {
     try {
       const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(`Failed to fetch: ${res.statusText}`);
+
       const data = await res.json() as Payload;
 
-      const items: WallboardData['items'] = data.items.map(function(item, index) {
-        return {
-          ...item,
-          borderColor: borderColors[Math.floor(index / (data.items.length / 2))]
-        }
-      });
+      const items: WallboardData['items'] = [
+        ...data.teamA.map(item => ({ ...item, borderColor: borderColors[0] })),
+        ...data.teamB.map(item => ({ ...item, borderColor: borderColors[1] }))
+      ];
 
       setApiData({ timestamp: data.timestamp, title, items });
-
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching data:", err);
     }
   };
-
 
   useEffect(() => {
     fetchData();
@@ -51,3 +50,5 @@ export default function DualOverview({ apiUrl, title }: Props) {
     <GridLayout items={apiData.items} title={apiData.title} timestamp={apiData.timestamp} columns={4} />
   );
 }
+
+
